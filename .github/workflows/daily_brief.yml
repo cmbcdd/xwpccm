@@ -1,0 +1,52 @@
+# 部署工作流到 GitHub
+# 用法：在 PowerShell 中运行本脚本
+
+param(
+    [Parameter(Mandatory = $true, HelpMessage = "你的 GitHub 仓库 URL（如 https://github.com/你的用户名/新闻爬虫.git）")]
+    [string]$RepoUrl
+)
+
+$ErrorActionPreference = "Stop"
+
+Write-Host "=== 部署飞书格式情报简报工作流 ===" -ForegroundColor Cyan
+
+# 1. 初始化 git（如果尚未初始化）
+if (-not (Test-Path ".git")) {
+    git init
+    Write-Host "[OK] git 仓库已初始化" -ForegroundColor Green
+} else {
+    Write-Host "[OK] git 仓库已存在" -ForegroundColor Green
+}
+
+# 2. 设置远程仓库
+$remote = git remote get-url origin 2>$null
+if (-not $remote) {
+    git remote add origin $RepoUrl
+    Write-Host "[OK] 远程仓库已添加: $RepoUrl" -ForegroundColor Green
+} else {
+    git remote set-url origin $RepoUrl
+    Write-Host "[OK] 远程仓库已更新: $RepoUrl" -ForegroundColor Green
+}
+
+# 3. 添加工作流文件
+git add .github/workflows/daily_brief.yml
+Write-Host "[OK] 工作流文件已暂存" -ForegroundColor Green
+
+# 4. 提交
+git commit -m "feat: 切换为飞书格式情报简报工作流
+
+- 采集脚本改为 run_feishu_email.py
+- 输出文件路径改为 feishu_style_*.html
+- 移除冗余的 workflow_dispatch 参数"
+
+# 5. 推送
+git push -u origin main
+
+Write-Host ""
+Write-Host "=== 部署完成 ===" -ForegroundColor Green
+Write-Host "接下来："
+Write-Host "  1. 打开 GitHub 仓库 → Actions 标签页"
+Write-Host "  2. 选择「飞书格式情报简报自动推送」工作流"
+Write-Host "  3. 点击 Run workflow 手动触发验证"
+Write-Host ""
+Write-Host "如果执行成功，每天早上 08:00 将自动推送邮件。" -ForegroundColor Yellow
