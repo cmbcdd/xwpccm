@@ -25,12 +25,10 @@ import os
 import sys
 from logging.handlers import RotatingFileHandler
 
-from dotenv import load_dotenv
 
-# 加载 .env
-env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-if os.path.exists(env_path):
-    load_dotenv(env_path)
+
+# GitHub Actions 会自动处理环境变量，无需手动加载 .env 文件
+# 确保当前目录在系统路径中，以便导入 src 模块
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
