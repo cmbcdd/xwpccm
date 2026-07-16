@@ -1,3 +1,23 @@
+
+import os
+import sys
+
+# 【关键修复】强制把当前脚本所在的目录加入系统路径
+# 这样 Python 就能立刻找到同级的 'src' 文件夹了
+current_dir = os.path.dirname(os.path.abspath(__file__))
+if current_dir not in sys.path:
+    sys.path.insert(0, current_dir)
+
+# 现在可以正常导入了
+from src.config import LOG_CONFIG, TODAY, SMTP_CONFIG
+from src.collector.cctv_news_collector import CCTVNewsCollector
+from src.collector.ai_release_collector import AIReleaseCollector
+from src.reporter.feishu_page_generator import FeishuPageGenerator
+from src.reporter.feishu_block_renderer import FeishuBlockRenderer
+from src.notifier.email_sender import EmailSender
+
+
+
 #!/usr/bin/env python3
 """
 ==========================================================================
